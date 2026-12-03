@@ -1,11 +1,25 @@
+
 import os
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 from dotenv import load_dotenv
 from google import genai
 
 load_dotenv()
 
 app = Flask(__name__)
+
+# CORS Configuration
+CORS(
+    app,
+    resources={
+        r"/*": {
+            "origins": ["https://oas.lpu.in"]
+        }
+    },
+    methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"]
+)
 
 
 @app.route("/")
@@ -14,9 +28,12 @@ def home():
     <h2>Gemini Learning Assistant</h2>
 
     <form method="post" action="/learn">
-        <input name="topic"
-               placeholder="Enter a topic" required>
-        <button>Explain</button>
+        <input
+            name="topic"
+            placeholder="Enter a topic"
+            required
+        >
+        <button type="submit">Explain</button>
     </form>
     """
 
@@ -45,12 +62,15 @@ def learn():
                 "GEMINI_MODEL",
                 "gemini-2.5-flash"
             ),
-            contents="Explain this topic with reasoning and examples: " + topic
+            contents=(
+                "Explain this topic with reasoning and examples: "
+                + topic
+            )
         )
 
         return jsonify(message=response.text)
 
-    except Exception as exc:
+    except Exception:
         app.logger.exception("Gemini request failed")
         return jsonify(error="Gemini request failed"), 502
 
